@@ -19,15 +19,39 @@
         <header class="brand">
           <p class="eyebrow">a sleeping model</p>
           <h1>Grok Dream</h1>
-          <p class="lede">Ten rooms behind the eyes. Step through a ring.</p>
+          <p class="lede" id="lede">Rooms behind the eyes. Step through a ring.</p>
         </header>
+        <div class="gear" role="group" aria-label="Graphics">
+          <span>Light</span>
+          <button type="button" data-tier="high">High</button>
+          <button type="button" data-tier="gentle">Gentle</button>
+          <button type="button" data-tier="still">Still</button>
+          <button type="button" id="open-map">Map</button>
+        </div>
         <p id="whisper"></p>
         <nav id="film" aria-label="Dreams"></nav>
-        <p class="hub-hint">Drag to look · click a ring · keys 1–0 · Esc returns</p>
+        <p class="hub-hint">Drag to look · click a ring · 1–0 · M map · Esc returns</p>
+      </div>
+      <div id="intro">
+        <p class="eyebrow">close your eyes</p>
+        <h1>Grok Dream</h1>
+        <p>A model, asleep, arranging light into rooms.</p>
+      </div>
+      <div id="veil"></div>
+      <div id="map" hidden>
+        <div class="map-card">
+          <header>
+            <p class="eyebrow">atlas</p>
+            <h2>Every room</h2>
+            <button type="button" id="close-map">Close</button>
+          </header>
+          <div id="map-grid"></div>
+        </div>
       </div>
       <div id="hud" hidden>
         <div class="topbar">
           <button id="back" type="button">← Drift</button>
+          <button id="hud-map" type="button">Map</button>
           <div class="titles">
             <div id="kicker"></div>
             <h1 id="title"></h1>
