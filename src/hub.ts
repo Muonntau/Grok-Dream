@@ -2,9 +2,10 @@ import * as THREE from 'three';
 import { CSS2DObject, CSS2DRenderer } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import { CATALOG } from './catalog';
 import { clamp, disposeTree, makeStars } from './core/dispose';
+import { motionScale } from './core/settings';
 import type { Experience, Mount } from './core/types';
 
-const PORTAL = [0xff4fd8, 0xffc14a, 0x5dffe8, 0x8b7cff, 0xff7a59, 0x7dffb3, 0xd6c4ff, 0xff5d8f, 0x9ad7ff, 0xffe29a];
+const PORTAL = [0xff4fd8, 0xffc14a, 0x5dffe8, 0x8b7cff, 0xff7a59, 0x7dffb3, 0xd6c4ff, 0xff5d8f, 0x9ad7ff, 0xffe29a, 0xff5d8f, 0xb8ff6a, 0xf2f0ff, 0x7aa2ff, 0xffd1f0, 0xffe08a];
 
 const skyVertex = `
 varying vec3 vDir;
@@ -61,6 +62,10 @@ void main() {
   col += vec3(0.7, 0.35, 0.18) * pow(n, 3.0) * 0.45;
   float band = exp(-abs(dir.y * 1.3 + dir.x * 0.35) * 5.0);
   col += vec3(0.55, 0.4, 0.85) * band * 0.22;
+  float shaft = pow(max(dot(dir, normalize(vec3(0.2, 0.35, 0.85))), 0.0), 10.0);
+  float shaft2 = pow(max(dot(dir, normalize(vec3(-0.55, 0.15, 0.7))), 0.0), 14.0);
+  col += vec3(1.0, 0.45, 0.75) * shaft * 0.42;
+  col += vec3(0.45, 0.95, 1.0) * shaft2 * 0.3;
   gl_FragColor = vec4(col, 1.0);
 }
 `;
@@ -168,11 +173,11 @@ export function createHub(mount: Mount, enter: (id: string) => void, whisper: (t
     group.userData.id = meta.id;
     const color = PORTAL[i % PORTAL.length];
     const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(0.68, 0.028, 12, 48),
+      new THREE.TorusGeometry(0.56, 0.026, 12, 48),
       new THREE.MeshBasicMaterial({ color, toneMapped: false }),
     );
     const halo = new THREE.Mesh(
-      new THREE.TorusGeometry(0.68, 0.09, 10, 40),
+      new THREE.TorusGeometry(0.56, 0.08, 10, 40),
       new THREE.MeshBasicMaterial({
         color,
         transparent: true,
@@ -213,7 +218,7 @@ export function createHub(mount: Mount, enter: (id: string) => void, whisper: (t
 
   let yaw = 0.55;
   let pitch = 0.28;
-  let dist = 11.5;
+  let dist = 13.2;
   let hover = '';
   const ndc = new THREE.Vector2();
 
@@ -246,7 +251,7 @@ export function createHub(mount: Mount, enter: (id: string) => void, whisper: (t
         mount.note();
       }
       if (input.back) {
-        dist = Math.min(18, dist + dt * 4);
+        dist = Math.min(22, dist + dt * 4);
         mount.note();
       }
       if (input.left) {
@@ -258,24 +263,25 @@ export function createHub(mount: Mount, enter: (id: string) => void, whisper: (t
         mount.note();
       }
       if (input.wheel) {
-        dist = clamp(dist + input.wheel * 0.7, 6.5, 18);
+        dist = clamp(dist + input.wheel * 0.7, 6.5, 22);
         mount.note();
       }
-      const ay = yaw + (input.down ? 0 : t * 0.08);
+      const drift = motionScale();
+      const ay = yaw + (input.down || drift === 0 ? 0 : t * 0.08);
       const cp = Math.cos(pitch);
       camera.position.set(Math.sin(ay) * cp * dist, 1.15 + Math.sin(pitch) * dist * 0.55, Math.cos(ay) * cp * dist);
       camera.lookAt(0, 0.35, 0);
       sky.position.copy(camera.position);
       (coreMat.uniforms.uCam.value as THREE.Vector3).copy(camera.position);
-      core.rotation.y = t * 0.25;
-      core.rotation.z = Math.sin(t * 0.4) * 0.15;
+      core.rotation.y = t * 0.25 * (drift === 0 ? 0 : 1);
+      core.rotation.z = Math.sin(t * 0.4) * 0.15 * (drift === 0 ? 0.2 : 1);
       const pulse = 1 + Math.sin(t * 1.6) * 0.04;
       core.scale.setScalar(pulse);
 
       portals.forEach((group, i) => {
-        const ang = (group.userData.base as number) + t * 0.07;
-        const bob = Math.sin(t * 0.85 + i) * 0.18;
-        group.position.set(Math.cos(ang) * 5.45, 0.45 + bob, Math.sin(ang) * 5.45);
+        const ang = (group.userData.base as number) + t * 0.07 * drift;
+        const bob = Math.sin(t * 0.85 + i) * 0.18 * (drift === 0 ? 0.25 : 1);
+        group.position.set(Math.cos(ang) * 6.35, 0.55 + bob, Math.sin(ang) * 6.35);
       });
       for (const ring of rings) ring.lookAt(camera.position);
 
@@ -302,8 +308,11 @@ export function createHub(mount: Mount, enter: (id: string) => void, whisper: (t
       }
       portals.forEach((group) => {
         const on = group.userData.id === hover;
-        const s = on ? 1.16 : 1;
-        group.scale.setScalar(s);
+        group.scale.setScalar(on ? 1.16 : 1);
+        group.traverse((child) => {
+          const element = (child as THREE.Object3D & { element?: HTMLElement }).element;
+          if (element?.classList.contains('portal-label')) element.style.opacity = on ? '1' : '0';
+        });
       });
       if (input.justDown && id) enter(id);
     },

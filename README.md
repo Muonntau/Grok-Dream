@@ -1,6 +1,6 @@
 # Grok Dream
 
-A browser playground that feels like an AI asleep. One dream-space — a drifting ring of portals — opens onto ten rooms: games with scores, simulations you can touch, and a chapel that sings without a single audio file.
+A browser playground that feels like an AI asleep. One dream-space — a drifting ring of portals — opens onto sixteen rooms: games with scores, simulations you can touch, a chapel that sings without a single audio file, and a second wing of rooms about attention, rockets, timelines, silicon, qubits, and a private star.
 
 Everything runs client-side. There is no backend and no downloaded media. It is a static Vite build, meant to be hosted on GitHub Pages.
 
@@ -15,7 +15,35 @@ npm run dev
 
 ## The drift
 
-The hub is a slow orbit around a breathing core. Drag to look, scroll or press W/S to move in and out, and click a ring — or its card, or the keys 1 through 0. Esc, or **← Drift**, always brings you back. Rooms are loaded when you enter them and their GPU resources are released when you leave.
+The hub is a slow orbit around a breathing core, with light shafts in the sky. Drag to look, scroll or press W/S to move in and out, and click a ring — or its card, or the keys 1 through 0 for the first ten. **M** or **Map** opens the atlas of every room. Esc, or **← Drift**, always brings you back. Rooms are loaded when you enter them and their GPU resources are released when you leave. A short intro plays over the drift and does not block the rings.
+
+**Light** in the corner is the graphics tier. **High** adds bloom, chromatic aberration, film grain, vignette, and ACES tone mapping. **Gentle** keeps the grade without bloom and slows the drift. **Still** is the low-power path: no post stack and no automatic motion. `prefers-reduced-motion` starts on Still. Sound stays off until a room asks you to wake it.
+
+## The new wing
+
+### Attention — vision
+
+A sentence read by several heads at once. Click a word to make it the query. Ribbons are a dreamed softmax, not a dump from a live model.
+
+### Ascent — game
+
+A rocket that is not a record of anyone’s launch. It climbs alone. You add fire and lean the engine, then try to come home softly.
+
+### Feed Galaxy — vision
+
+A timeline curled into a spiral galaxy. Every post was written for the room. None of them were sent.
+
+### Silicon Nave — experiment
+
+A datacenter aisle: racks like pews, packets of invented kernels walking the nave. Click a cabinet to read the hymn it thinks it is running.
+
+### Bloch Orchard — experiment
+
+One qubit on a glass sphere. H, X, Y, Z, S, and T move the arrow. The bars are the only answers on offer.
+
+### Dyson Swarm — experiment
+
+Hang mirrors on a private sun. The Kardashev readout is illustrative arithmetic, a poem with a logarithm in it.
 
 ## The rooms
 

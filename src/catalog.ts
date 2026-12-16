@@ -101,4 +101,64 @@ export const CATALOG: Meta[] = [
     controls: 'WASD flies · hold and steer with the mouse · chase the violet thread · Space next verse · Esc drift',
     load: () => import('./experiences/palindrome').then((m) => m.create),
   },
+  {
+    id: 'attention',
+    title: 'Attention',
+    kind: 'vision',
+    tagline: 'Eight ways to read one line.',
+    blurb:
+      'A sentence looked at by several minds at once. Pick a word to be the query. Each head keeps a different friendship with the rest. The ribbons are softmax(QKᵀ / √d), dreamed, not measured from a live model.',
+    controls: 'Click a word · head buttons or [ ] · drag orbits · Esc drift',
+    load: () => import('./experiences/attention').then((m) => m.create),
+  },
+  {
+    id: 'ascent',
+    title: 'Ascent',
+    kind: 'game',
+    tagline: 'A tower of fire learning to stand still.',
+    blurb:
+      'A dreamed rocket, not a record of anyone’s launch. It climbs on its own. Hold to give it more fire, lean the engine with A and D, and try to come home softer than you left.',
+    controls: 'Hold or W for more throttle · S cuts it · A/D or drag lean · R relaunch · Esc drift',
+    load: () => import('./experiences/ascent').then((m) => m.create),
+  },
+  {
+    id: 'galaxy',
+    title: 'Feed Galaxy',
+    kind: 'vision',
+    tagline: 'A timeline that became a sky.',
+    blurb:
+      'Posts swirl as stars. Every one of them was written for this room — a stylized feed, not a live timeline, not anyone’s real account. Fly the spiral and read what the dark is pretending to remember.',
+    controls: 'Mouse steers · WASD flies · click a star to pin its line · Esc drift',
+    load: () => import('./experiences/galaxy').then((m) => m.create),
+  },
+  {
+    id: 'nave',
+    title: 'Silicon Nave',
+    kind: 'sim',
+    tagline: 'A church of matrix multiply.',
+    blurb:
+      'Racks recede like pews. Packets of invented kernels walk the aisle: matmul, attention, layernorm. Click a cabinet to read the hymn it thinks it is running. The heat is a color, not a sensor.',
+    controls: 'W/S along the aisle · A/D across · drag looks · click a rack · Esc drift',
+    load: () => import('./experiences/nave').then((m) => m.create),
+  },
+  {
+    id: 'bloch',
+    title: 'Bloch Orchard',
+    kind: 'sim',
+    tagline: 'A point that is everywhere until you ask.',
+    blurb:
+      'One qubit on a glass sphere. H, X, Y, Z, S, and T are gardening tools. The arrow is the state. The bars are the only answers the world is willing to give you.',
+    controls: 'Gate buttons or H X Y Z · R resets · drag orbits · Esc drift',
+    load: () => import('./experiences/bloch').then((m) => m.create),
+  },
+  {
+    id: 'dyson',
+    title: 'Dyson Swarm',
+    kind: 'sim',
+    tagline: 'A star that hired a mirror.',
+    blurb:
+      'Place collectors in orbit and watch a private sun pay them in light. The Kardashev number is a poem with a logarithm in it — illustrative arithmetic, not an engineering study.',
+    controls: 'Click the ecliptic to hang a mirror · seed or clear below · drag orbits · Esc drift',
+    load: () => import('./experiences/dyson').then((m) => m.create),
+  },
 ];

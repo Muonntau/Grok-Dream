@@ -7,7 +7,9 @@ import './style.css';
 import * as THREE from 'three';
 import { CATALOG } from './catalog';
 import { makeGlowTexture } from './core/dispose';
+import { mountGrade, rebuildGrade, renderGraded, resizeGrade } from './core/grade';
 import { Input } from './core/input';
+import { dream, loadTier, setTier } from './core/settings';
 import type { Chrome, Experience, Mount, Quality } from './core/types';
 import { KIND_LABEL } from './core/types';
 import type { DreamSample } from './vite-env';
@@ -28,6 +30,8 @@ renderer.setClearColor(0x07060d, 1);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NoToneMapping;
 renderer.setPixelRatio(quality === 'low' ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
+loadTier(quality === 'low');
+mountGrade(renderer);
 
 const input = new Input(canvas);
 const glow = makeGlowTexture();
@@ -94,6 +98,7 @@ const placeholder: Experience = {
   dispose() {},
 };
 
+const mapGrid = must('#map-grid');
 CATALOG.forEach((meta, index) => {
   const button = document.createElement('button');
   button.type = 'button';
@@ -109,9 +114,40 @@ CATALOG.forEach((meta, index) => {
     void enter(meta.id);
   });
   film.appendChild(button);
+  const atlas = document.createElement('button');
+  atlas.type = 'button';
+  atlas.className = 'map-room';
+  atlas.dataset.enter = meta.id;
+  atlas.innerHTML = `<span>${KIND_LABEL[meta.kind]}</span><strong></strong><em></em>`;
+  const atlasStrong = atlas.querySelector('strong');
+  const atlasEm = atlas.querySelector('em');
+  if (atlasStrong) atlasStrong.textContent = meta.title;
+  if (atlasEm) atlasEm.textContent = meta.tagline;
+  atlas.addEventListener('click', () => {
+    hideMap();
+    void enter(meta.id);
+  });
+  mapGrid.appendChild(atlas);
 });
 
+const lede = document.querySelector('#lede');
+if (lede) lede.textContent = `${CATALOG.length} rooms behind the eyes. Step through a ring.`;
 whisperEl.textContent = 'You are inside a model that has closed its eyes.';
+paintTiers();
+must('#open-map').addEventListener('click', () => toggleMap());
+must('#hud-map').addEventListener('click', () => toggleMap());
+must('#close-map').addEventListener('click', () => hideMap());
+document.querySelectorAll<HTMLButtonElement>('[data-tier]').forEach((button) => {
+  button.addEventListener('click', () => {
+    const tier = button.dataset.tier;
+    if (tier === 'high' || tier === 'gentle' || tier === 'still') {
+      setTier(tier);
+      rebuildGrade(renderer);
+      resizeGrade(width, height);
+      paintTiers();
+    }
+  });
+});
 
 let current: Experience = createHub(mount(), (id) => void enter(id), (text) => {
   whisperEl.textContent = text;
@@ -123,9 +159,20 @@ must('#back').addEventListener('click', () => {
 
 window.addEventListener('keydown', (event) => {
   if (event.repeat) return;
-  if (event.code === 'Escape' && mode !== 'hub') {
-    event.preventDefault();
-    void enter('hub');
+  if (event.code === 'Escape') {
+    const map = document.querySelector('#map');
+    if (map instanceof HTMLElement && !map.hidden) {
+      map.hidden = true;
+      return;
+    }
+    if (mode !== 'hub') {
+      event.preventDefault();
+      void enter('hub');
+    }
+    return;
+  }
+  if (mode === 'hub' && event.code === 'KeyM') {
+    toggleMap();
     return;
   }
   if (mode !== 'hub') return;
@@ -158,7 +205,7 @@ function frame(now: number) {
   const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
   last = now;
   current.update(dt);
-  renderer.render(current.scene, current.camera);
+  renderGraded(renderer, current.scene, current.camera, dt);
   current.renderOverlay?.();
   lastSample = takeSample();
   input.endFrame();
@@ -176,6 +223,7 @@ async function enter(id: string) {
   chrome.setStatus('');
   flashEl.classList.remove('on');
   flashEl.textContent = '';
+  pulseVeil();
   if (id === 'hub') {
     mode = 'hub';
     hud.hidden = true;
@@ -223,6 +271,7 @@ function resize() {
   mountBase.width = width;
   mountBase.height = height;
   renderer.setSize(width, height, false);
+  resizeGrade(width, height);
   current.resize(width, height);
 }
 
@@ -263,6 +312,29 @@ function detectQuality(): Quality {
   lose?.loseContext();
   if (/swiftshader|llvmpipe|softpipe|software/i.test(name)) return 'low';
   return 'high';
+}
+
+function toggleMap() {
+  const map = must('#map');
+  map.hidden = !map.hidden;
+}
+
+function hideMap() {
+  must('#map').hidden = true;
+}
+
+function paintTiers() {
+  document.querySelectorAll<HTMLButtonElement>('[data-tier]').forEach((button) => {
+    button.classList.toggle('on', button.dataset.tier === dream.tier);
+  });
+}
+
+function pulseVeil() {
+  const veil = document.querySelector('#veil');
+  if (!(veil instanceof HTMLElement)) return;
+  veil.classList.remove('show');
+  void veil.offsetWidth;
+  veil.classList.add('show');
 }
 
 function portalCss(index: number) {

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Input } from './input';
 import { clamp } from './dispose';
+import { motionScale } from './settings';
 
 export type Orbit = { yaw: number; pitch: number; dist: number };
 
@@ -20,7 +21,7 @@ export function orbitCamera(
     drag?: boolean;
   },
 ): boolean {
-  const auto = opts?.auto ?? 0.15;
+  const auto = (opts?.auto ?? 0.15) * motionScale();
   const min = opts?.min ?? 4;
   const max = opts?.max ?? 26;
   const keys = opts?.keys !== false;
